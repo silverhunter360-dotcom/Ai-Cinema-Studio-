@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>AI Cinema Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--panel2:#1d2a40;--line:#2a3a53;--text:#eef4ff;--muted:#a8b6ca;--accent:#8b7cff;--mint:#7de0bd}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101a2b);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+header{padding:22px 18px;border-bottom:1px solid var(--line);background:#0e1727e8;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.wrap{max-width:1050px;margin:auto}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#8b7cff,#4b9cce);display:grid;place-items:center;font-size:23px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1050px;margin:22px auto;padding:0 14px 50px}.hero{padding:20px;border:1px solid var(--line);background:linear-gradient(120deg,#1a2740,#18233a);border-radius:20px;margin-bottom:18px}
+.hero h2{margin:0 0 7px;font-size:22px}.hero p{margin:0;color:var(--muted);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}
+.card h3{margin:0 0 8px;font-size:17px}.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}button,.filelabel{border:0;border-radius:11px;padding:11px 15px;background:var(--accent);color:white;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary,.filelabel.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}input[type=text]{width:100%;margin-top:9px;background:#0d1727;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text)}
+.videoarea{margin-top:14px;background:#080d16;border-radius:14px;overflow:hidden;min-height:150px;display:grid;place-items:center}
+video{width:100%;max-height:440px;background:#05080d}canvas{display:none}
+.timeline{display:flex;align-items:center;gap:10px;margin-top:12px}.timeline input{flex:1;min-width:0;accent-color:var(--accent)}.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.preview{width:100%;max-height:300px;object-fit:contain;background:#080d16;border-radius:12px;margin-top:12px}
+.empty{border:1px dashed #40516b;border-radius:13px;padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.library{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-top:12px}.item{background:#0e1727;border:1px solid var(--line);padding:8px;border-radius:12px;overflow:hidden}.item img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#05080d;border-radius:7px}.item small{display:block;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.notice{border-right:3px solid var(--mint);padding:9px 12px;background:#122b2a;border-radius:8px;color:#d8fff1;font-size:12px;line-height:1.7;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}header{position:static}.hero h2{font-size:19px}.timeline{flex-wrap:wrap}.timeline input{flex-basis:100%;order:2}}
+</style>
+</head>
+<body>
+<header><div class="wrap brand"><div class="logo">🎬</div><div><h1>AI Cinema Studio</h1><p>استوديو صناعة الأفلام بالذكاء الاصطناعي</p></div></div></header>
+<main>
+<section class="hero"><h2>مساحة صناعة أفلامك تبدأ من هنا</h2><p>نسخة أولية خاصة بك. جرّب استخراج إطار من الفيديو واستخدامه كمرجع للمشهد التالي، من غير تنزيل الفيديو أو أخذ لقطة شاشة.</p></section>
+<div class="grid">
+<section class="card">
+<h3>🎞️ Smart Last Frame</h3>
+<p class="muted">ارفع فيديو من جهازك، ثم اختر أي لحظة أو التقط آخر إطار منه.</p>
+<label class="filelabel" for="videoFile">اختيار فيديو</label><input id="videoFile" type="file" accept="video/*">
+<div class="videoarea"><video id="video" controls playsinline hidden></video><div id="videoEmpty" class="empty">الفيديو هيظهر هنا بعد اختياره</div></div>
+<div class="timeline"><span class="time" id="currentTime">00:00</span><input id="seek" type="range" min="0" max="100" value="0" disabled><span class="time" id="duration">00:00</span></div>
+<div class="actions"><button id="capture" disabled>التقاط الإطار الحالي</button><button id="last" class="secondary" disabled>التقاط آخر إطار</button></div>
+<div class="notice">المعالجة بتحصل داخل المتصفح على جهازك. الفيديو نفسه مش بيترفع لأي خادم في النسخة دي.</div>
+</section>
+<section class="card">
+<h3>🖼️ الإطار المرجعي</h3><p class="muted">الإطار الملتقط هيظهر هنا، وتقدر تحفظه في مكتبة الجلسة أو تستخدمه كمرجع بصري عند تجهيز المشهد التالي.</p>
+<div id="frameEmpty" class="empty">لسه مفيش إطار ملتقط</div><img id="framePreview" class="preview" hidden alt="الإطار المرجعي المستخرج">
+<div class="actions"><button id="save" disabled>حفظ في المكتبة</button><button id="download" class="secondary" disabled>تنزيل الصورة</button></div>
+</section>
+<section class="card">
+<h3>✍️ تجهيز المشهد التالي</h3><p class="muted">اكتب وصف المشهد. تقدر تنسخ الوصف وتستخدم الصورة المرجعية في محرك التوليد الذي تختاره.</p>
+<input id="prompt" type="text" placeholder="اكتب وصف المشهد التالي...">
+<div class="actions"><button id="copyPrompt" class="secondary">نسخ وصف المشهد</button></div>
+<p class="muted" id="copyStatus" aria-live="polite"></p>
+<div class="notice">توليد الصور والفيديو غير مربوط بعد. لن نعرض زر توليد وهمي أو نربط خدمة مدفوعة تلقائيًا.</div>
+</section>
+<section class="card">
+<h3>📚 مكتبة الإطارات</h3><p class="muted">الإطارات المحفوظة هنا تبقى في الجلسة الحالية. التخزين الدائم والحساب الخاص هنضيفهم في مرحلة لاحقة.</p>
+<div id="library" class="library"><div class="empty">المكتبة فارغة حاليًا</div></div>
+</section>
+</div>
+</main>
+<footer>AI Cinema Studio · نموذج أولي محلي</footer>
+<canvas id="canvas"></canvas>
+<script>
+const $=id=>document.getElementById(id);
+const video=$('video'), file=$('videoFile'), seek=$('seek'), canvas=$('canvas');
+let currentBlob=null, currentUrl=null, saved=[];
+const fmt=s=>{if(!Number.isFinite(s))return'00:00';s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function ready(){return video.readyState>=2&&video.videoWidth>0}
+function drawFrame(time){
+ if(!ready())return;
+ const t=Math.max(0,Math.min(time,video.duration||time));
+ video.currentTime=t;
+ const render=()=>{canvas.width=video.videoWidth;canvas.height=video.videoHeight;const ctx=canvas.getContext('2d');ctx.drawImage(video,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{if(!blob)return;currentBlob=blob;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(blob);$('framePreview').src=currentUrl;$('framePreview').hidden=false;$('frameEmpty').hidden=true;$('save').disabled=false;$('download').disabled=false;},'image/png');};
+ const done=()=>{video.removeEventListener('seeked',done);render();};
+ if(Math.abs(video.currentTime-t)<0.025){render();}else{video.addEventListener('seeked',done,{once:true});video.currentTime=t;}
+}
+file.addEventListener('change',()=>{const f=file.files?.[0];if(!f)return;if(!f.type.startsWith('video/'))return;video.src=URL.createObjectURL(f);video.hidden=false;$('videoEmpty').hidden=true;video.load();});
+video.addEventListener('loadedmetadata',()=>{seek.disabled=false;$('capture').disabled=false;$('last').disabled=false;seek.max=video.duration||100;seek.value=0;$('duration').textContent=fmt(video.duration);$('currentTime').textContent='00:00';});
+video.addEventListener('timeupdate',()=>{if(!seek.matches(':active'))seek.value=video.currentTime;$('currentTime').textContent=fmt(video.currentTime);});
+seek.addEventListener('input',()=>{if(video.duration){video.currentTime=Number(seek.value);$('currentTime').textContent=fmt(video.currentTime);}});
+$('capture').addEventListener('click',()=>drawFrame(video.currentTime));
+$('last').addEventListener('click',()=>drawFrame(Math.max(0,(video.duration||0)-0.05)));
+$('save').addEventListener('click',()=>{if(!currentBlob)return;saved.push({url:currentUrl,blob:currentBlob,name:'إطار '+(saved.length+1)});renderLibrary();$('save').disabled=true;});
+function renderLibrary(){const root=$('library');root.innerHTML='';if(!saved.length){root.innerHTML='<div class="empty">المكتبة فارغة حاليًا</div>';return;}saved.forEach((x,i)=>{const d=document.createElement('div');d.className='item';const img=document.createElement('img');img.src=x.url;img.alt=x.name;const label=document.createElement('small');label.textContent=x.name;const b=document.createElement('button');b.className='secondary';b.style.width='100%';b.style.marginTop='7px';b.textContent='استخدام كإطار حالي';b.onclick=()=>{currentBlob=x.blob;currentUrl=x.url;$('framePreview').src=x.url;$('framePreview').hidden=false;$('frameEmpty').hidden=true;$('download').disabled=false;$('save').disabled=true;};d.append(img,label,b);root.append(d);});}
+$('download').addEventListener('click',()=>{if(!currentBlob)return;const a=document.createElement('a');a.href=currentUrl;a.download='ai-cinema-reference.png';a.click();});
+$('copyPrompt').addEventListener('click',async()=>{const p=$('prompt').value.trim();if(!p){$('copyStatus').textContent='اكتب وصف المشهد أولًا.';return;}try{await navigator.clipboard.writeText(p);$('copyStatus').textContent='تم نسخ الوصف.';}catch(e){$('copyStatus').textContent='النسخ غير متاح في هذا المتصفح؛ حدّد النص وانسخه يدويًا.';}});
+</script>
+</body></html>
